@@ -31,7 +31,7 @@
     "check": "npm run lint && npm test",
     "prepare": "husky"
   },
-  "version": "0.0.3",
+  "version": "1.0.6",
   "publishConfig": {
     "access": "public"
   },
