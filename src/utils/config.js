@@ -1,41 +1,54 @@
-// utils/apiKeyManager.js
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
 import inquirer from 'inquirer';
-import dotenv from 'dotenv';
-import chalk from 'chalk';
 
-// Load existing environment variables from .env file
-dotenv.config();
+function getConfigDirectory() {
+  if (process.platform === 'win32') {
+    return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'commitaai');
+  }
+  if (process.platform === 'darwin') {
+    return path.join(os.homedir(), 'Library', 'Application Support', 'commitaai');
+  }
+  return path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'commitaai');
+}
 
-const ENV_FILE_PATH = path.resolve(process.cwd(), '.env');
+export const CONFIG_FILE_PATH = path.join(getConfigDirectory(), 'config.json');
 
-export async function ensureApiKey() {
-    if (!process.env.OPENAI_API_KEY) {
-        console.log(chalk.yellow('OpenAI API key is not set.'));
-        const { apiKey } = await inquirer.prompt({
-            type: 'input',
-            name: 'apiKey',
-            message: 'Please enter your OpenAI API key:',
-            validate: input => input ? true : 'API key cannot be empty.',
-        });
+export function readConfig() {
+  try {
+    const config = JSON.parse(fs.readFileSync(CONFIG_FILE_PATH, 'utf8'));
+    if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('configuration must be a JSON object');
+    return config;
+  } catch (error) {
+    if (error.code === 'ENOENT') return {};
+    throw new Error(`Could not read commitaai configuration: ${error.message}`);
+  }
+}
 
-        // Save the API key to the .env file
-        let envContent = '';
-        if (fs.existsSync(ENV_FILE_PATH)) {
-            envContent = fs.readFileSync(ENV_FILE_PATH, 'utf8');
-            if (envContent.includes('OPENAI_API_KEY')) {
-                envContent = envContent.replace(/OPENAI_API_KEY=.*/, `OPENAI_API_KEY=${apiKey}`);
-            } else {
-                envContent += `\nOPENAI_API_KEY=${apiKey}`;
-            }
-        } else {
-            envContent = `OPENAI_API_KEY=${apiKey}`;
-        }
-        fs.writeFileSync(ENV_FILE_PATH, envContent, 'utf8');
-        console.log(chalk.green('\n✅ OpenAI API key has been saved successfully.'));
+export function getApiKey() {
+  return process.env.OPENAI_API_KEY || readConfig().openaiApiKey || '';
+}
 
-        // Update the environment variable for the current session
-        process.env.OPENAI_API_KEY = apiKey;
-    }
+export function saveConfig(config) {
+  fs.mkdirSync(path.dirname(CONFIG_FILE_PATH), { recursive: true, mode: 0o700 });
+  fs.writeFileSync(CONFIG_FILE_PATH, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 });
+  if (process.platform !== 'win32') fs.chmodSync(CONFIG_FILE_PATH, 0o600);
+}
+
+export async function ensureApiKey({ force = false } = {}) {
+  const currentKey = force ? '' : getApiKey();
+  if (currentKey && !force) return currentKey;
+
+  const { apiKey } = await inquirer.prompt({
+    type: 'password',
+    name: 'apiKey',
+    message: currentKey ? 'Enter the replacement API key:' : 'Enter your API key:',
+    mask: '*',
+    validate: (input) => input.trim() ? true : 'API key cannot be empty.',
+  });
+  const config = readConfig();
+  config.openaiApiKey = apiKey.trim();
+  saveConfig(config);
+  return config.openaiApiKey;
 }

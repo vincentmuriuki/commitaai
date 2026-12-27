@@ -1,4 +1,4 @@
-name: Node CI/CD
+name: Node CI
 
 on:
   push:
@@ -9,55 +9,35 @@ on:
     types: [published]
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [18, 20] # Test against multiple Node versions
+        node-version: [18, 20, 22]
     steps:
-      - uses: actions/checkout@v2
-
-      - name: Set up Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-
-      - name: Install Yarn
-        run: npm install -g yarn
-
-      - name: Install Dependencies
-        run: yarn install
-
-      - name: Run Lint
-        run: yarn run lint:fix
-
-      # - name: Run Tests
-      #   run: yarn test
+          cache: yarn
+      - run: corepack enable
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn test
 
   publish:
-    needs: build
+    needs: check
     runs-on: ubuntu-latest
     if: github.event_name == 'release'
     steps:
-      - uses: actions/checkout@v2
-
-      - name: Set up Node.js for Publishing
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
           registry-url: 'https://registry.npmjs.org'
-
-      - name: Install Yarn
-        run: npm install -g yarn
-
-      - name: Install Dependencies
-        run: yarn install
-
-      # Uncomment if you have a build step
-      # - name: Build Package
-      #   run: yarn run build
-
-      - name: Publish Package
+      - run: corepack enable
+      - run: yarn install --frozen-lockfile
+      - run: npm pack --dry-run
+      - run: npm publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: yarn publish

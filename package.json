@@ -5,22 +5,30 @@
   },
   "main": "./cli/index.js",
   "type": "module",
+  "packageManager": "yarn@1.22.22",
+  "files": [
+    "cli/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.20.0"
+  },
   "dependencies": {
-    "axios": "^1.7.9",
     "chalk": "5.4.1",
     "commander": "13.1.0",
     "dotenv": "^16.4.7",
     "inquirer": "^12.4.1",
-    "node-fetch": "^3.3.2",
     "openai": "4.85.1",
     "ora": "8.2.0",
-    "simple-git": "^3.27.0",
-    "typescript": "5.7.3",
-    "whatwg-url": "^14.1.1",
-    "winston": "^3.17.0"
+    "simple-git": "^3.27.0"
   },
   "scripts": {
-    "lint:fix": "eslint --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "node --test",
+    "check": "npm run lint && npm test",
     "prepare": "husky"
   },
   "version": "0.0.3",
@@ -30,9 +38,6 @@
   "keywords": [
     "commitaai"
   ],
-  "resolutions": {
-    "whatwg-url": "^14.0.0"
-  },
   "devDependencies": {
     "@eslint/js": "^9.20.0",
     "eslint": "^9.20.1",
@@ -41,13 +46,6 @@
     "lint-staged": "15.4.3"
   },
   "lint-staged": {
-    "*.js": [
-      "eslint --fix"
-    ]
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged"
-    }
+    "*.js": ["eslint --fix"]
   }
 }
