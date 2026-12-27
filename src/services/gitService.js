@@ -1,4 +1,4 @@
-import simpleGit from 'simple-git';
+import { simpleGit } from 'simple-git';
 import { readConfig } from '../utils/config.js';
 import { globToRegExp } from '../utils/glob.js';
 

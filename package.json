@@ -22,7 +22,7 @@
     "inquirer": "^12.4.1",
     "openai": "4.85.1",
     "ora": "8.2.0",
-    "simple-git": "^3.27.0"
+    "simple-git": "^4.3.0"
   },
   "scripts": {
     "lint": "eslint .",
@@ -44,6 +44,20 @@
     "globals": "^15.15.0",
     "husky": "^9.1.7",
     "lint-staged": "15.4.3"
+  },
+  "resolutions": {
+    "@eslint/plugin-kit": "^0.3.4",
+    "@humanfs/node": "^0.16.8",
+    "ajv": "^6.14.0",
+    "brace-expansion": "^1.1.21",
+    "cross-spawn": "^7.1.1",
+    "flatted": "^3.4.2",
+    "form-data": "^4.0.6",
+    "js-yaml": "^4.3.2",
+    "minimatch": "^3.1.4",
+    "picomatch": "^2.3.2",
+    "tmp": "^0.2.6",
+    "yaml": "^2.8.3"
   },
   "lint-staged": {
     "*.js": ["eslint --fix"]
